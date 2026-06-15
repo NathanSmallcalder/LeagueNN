@@ -7,6 +7,7 @@ Title: League of Legends Mid-Game Win Predictor
 Predicting the winner of a League of Legends match isn't hard at 30 minutes, but it's incredibly volatile at 10 minutes. This project uses deep learning to model the shifting probability of victory across 5 distinct time intervals (5, 10, 15, 20, and 25 minutes).
 
 By engineering features that capture relative lane leads and objective momentum, the model achieves over 82% accuracy in the late game.
+
 ## Key Features
 - Lane-Specific Differentials: Calculates gold/XP leads per role (Mid-diff, Top-diff) to weight carry-roles higher.
 - Soul Proximity Logic: Engineered a binary flag for "Soul Point" to capture game-ending objective pressure.
@@ -24,29 +25,13 @@ Feature Engineering:
 - Gold Share: Measuring how much of a team's total gold is concentrated on carry roles.
         
 ## Results
-```
-  Training for Minute: 5
-  Epoch 0 | Val Acc: 62.02%
-  Epoch 5 | Val Acc: 62.35%
-  Epoch 10 | Val Acc: 62.37%
-  
-  Training for Minute: 10
-  Epoch 0 | Val Acc: 68.88%
-  Epoch 5 | Val Acc: 69.36%
-  Epoch 10 | Val Acc: 69.40%
-  
-  Training for Minute: 15
-  Epoch 0 | Val Acc: 75.47%
-  Epoch 5 | Val Acc: 76.16%
-  Epoch 10 | Val Acc: 75.82%
-  
-  Training for Minute: 20
-  Epoch 0 | Val Acc: 77.81%
-  Epoch 5 | Val Acc: 78.78%
-  Epoch 10 | Val Acc: 78.31%
-  
-  Training for Minute: 25
-  Epoch 0 | Val Acc: 81.47%
-  Epoch 5 | Val Acc: 81.80%
-  Epoch 10 | Val Acc: 82.33%
-```
+Evaluated on a held-out test set (grouped 70/15/15 split by match_id, no train/test leakage), benchmarked per-minute against logistic regression and a gold-lead heuristic baseline.
+
+| Minute | NN (full) Acc / AUC | LogReg Acc / AUC | Gold-lead Acc / AUC |
+|--------|----------------------|------------------|---------------------|
+| 10     | 69.7% / 0.770        | 70.1% / 0.774    | 67.9% / 0.748       |
+| 15     | 77.2% / 0.850        | 77.4% / 0.851    | 74.4% / 0.829       |
+| 20     | 78.8% / 0.875        | 79.2% / 0.878    | 77.3% / 0.854       |
+| 25     | 82.3% / 0.911        | 82.7% / 0.912    | 81.2% / 0.897       |
+
+ The neural network does not outperform a plain logistic regression on the same features at any minute - LogReg matches or slightly exceeds it across the board. A diagnostic run with the ~1,700 champion one-hot features removed (continuous features only) scores within ~1 point of the full model, so champion identity adds little. The gold-lead heuristic alone gets within 1-3 points of both models, meaning most of the predictive signal is the team gold differential. Full breakdown in `comparison_table.csv`.
